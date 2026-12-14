@@ -1,0 +1,56 @@
+services:
+  lerobot:
+    image: ${SO101_IMAGE:?Set SO101_IMAGE in .env}
+    build:
+      context: .
+      args:
+        SO101_UID: ${SO101_UID:?Set SO101_UID in .env}
+    init: true
+    working_dir: /workspace
+    volumes:
+      - ${SO101_DATA_DIR:?Set SO101_DATA_DIR in .env}:/data
+      - /dev:/dev
+    group_add:
+      - "${SO101_DIALOUT_GID:?Set SO101_DIALOUT_GID in .env}"
+      - "${SO101_VIDEO_GID:?Set SO101_VIDEO_GID in .env}"
+    device_cgroup_rules:
+      - "c ${SO101_TTYACM_DEVICE_MAJOR:?Set SO101_TTYACM_DEVICE_MAJOR in .env}:* rmw"
+      - "c ${SO101_TTYUSB_DEVICE_MAJOR:?Set SO101_TTYUSB_DEVICE_MAJOR in .env}:* rmw"
+      - "c ${SO101_VIDEO_DEVICE_MAJOR:?Set SO101_VIDEO_DEVICE_MAJOR in .env}:* rmw"
+    environment:
+      HF_HOME: /data/huggingface
+      HF_LEROBOT_HOME: /data/lerobot
+      TORCH_HOME: /data/torch
+    stdin_open: true
+    tty: true
+  web:
+    image: ${SO101_IMAGE:?Set SO101_IMAGE in .env}
+    build:
+      context: .
+      args:
+        SO101_UID: ${SO101_UID:?Set SO101_UID in .env}
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 20s
+    working_dir: /workspace
+    command: ["python", "/app/server.py"]
+    environment:
+      PYTHONUNBUFFERED: "1"
+      HF_HOME: /data/huggingface
+      HF_LEROBOT_HOME: /data/lerobot
+      TORCH_HOME: /data/torch
+      SO101_WEB_PORT: ${SO101_WEB_PORT:?Set SO101_WEB_PORT in .env}
+      SO101_LOG_LIMIT: ${SO101_LOG_LIMIT:?Set SO101_LOG_LIMIT in .env}
+    ports:
+      - "127.0.0.1:${SO101_WEB_PORT:?Set SO101_WEB_PORT in .env}:${SO101_WEB_PORT:?Set SO101_WEB_PORT in .env}"
+    volumes:
+      - ${SO101_DATA_DIR:?Set SO101_DATA_DIR in .env}:/data
+      - /dev:/dev
+      - ./web:/app:ro
+    group_add:
+      - "${SO101_DIALOUT_GID:?Set SO101_DIALOUT_GID in .env}"
+      - "${SO101_VIDEO_GID:?Set SO101_VIDEO_GID in .env}"
+    device_cgroup_rules:
+      - "c ${SO101_TTYACM_DEVICE_MAJOR:?Set SO101_TTYACM_DEVICE_MAJOR in .env}:* rmw"
+      - "c ${SO101_TTYUSB_DEVICE_MAJOR:?Set SO101_TTYUSB_DEVICE_MAJOR in .env}:* rmw"
+      - "c ${SO101_VIDEO_DEVICE_MAJOR:?Set SO101_VIDEO_DEVICE_MAJOR in .env}:* rmw"
