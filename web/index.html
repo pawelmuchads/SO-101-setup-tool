@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="__CSRF_TOKEN__">
+    <title>SO-101 | Remote setup</title>
+    <link rel="stylesheet" href="/app.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark">S</span>
+        <span>SO-101 <small>REMOTE SETUP</small></span>
+      </a>
+      <div class="topbar-right">
+        <span id="connection" class="status-pill"><i></i>Connecting...</span>
+        <span class="host-label">Machine .26</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow">LEROBOT · STEP-BY-STEP SETUP</p>
+        <h1>Get your SO-101 ready.</h1>
+        <p class="intro-copy">Connect, configure, calibrate, and test the arm from this page. Commands run on the computer beside the robot.</p>
+        <div class="safety-banner">
+          <span class="safety-icon">!</span>
+          <p><strong>Before moving the arm</strong><br>Secure the arm on a stable surface, clear its range of motion, and keep the servo power switch within reach. During motor setup, connect only the motor requested by the prompt.</p>
+        </div>
+      </section>
+
+      <section class="overview-grid" aria-label="Machine status">
+        <article class="overview-card">
+          <span class="card-label">SOFTWARE</span>
+          <strong id="software-status">Checking...</strong>
+          <span id="software-detail" class="muted">Docker · LeRobot · PyTorch</span>
+        </article>
+        <article class="overview-card">
+          <span class="card-label">USB ADAPTERS</span>
+          <strong id="port-count">—</strong>
+          <span id="port-summary" class="muted">Waiting for connection</span>
+        </article>
+        <article class="overview-card">
+          <span class="card-label">CAMERA</span>
+          <strong id="camera-count">—</strong>
+          <span id="camera-summary" class="muted">Optional for recording</span>
+        </article>
+        <article class="overview-card">
+          <span class="card-label">DATA & CALIBRATION</span>
+          <strong class="small-strong">Stored locally</strong>
+          <span id="data-path" class="muted">/data/lerobot</span>
+        </article>
+      </section>
+
+      <section class="section-card">
+        <div class="section-heading">
+          <div class="step-number">01</div>
+          <div>
+            <p class="eyebrow">CONNECTION</p>
+            <h2>Detect adapters and camera</h2>
+          </div>
+        </div>
+        <p class="section-copy">Connect the servo adapter USB cable and arm power to machine .26. A USB camera is optional. Refresh the device list, then identify which adapter belongs to the leader or follower when needed.</p>
+        <div class="device-row">
+          <div class="device-list">
+            <strong>Serial ports</strong>
+            <div id="ports" class="chips"><span class="empty-chip">No USB adapters detected</span></div>
+          </div>
+          <div class="device-list">
+            <strong>Cameras</strong>
+            <div id="cameras" class="chips"><span class="empty-chip">No camera detected — you can connect one later</span></div>
+          </div>
+        </div>
+        <div class="button-row">
+          <button id="refresh" class="button button-secondary">Refresh devices</button>
+          <button id="find-ports" class="button button-primary run-action">Identify leader / follower</button>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <div class="section-heading">
+          <div class="step-number">02</div>
+          <div>
+            <p class="eyebrow">FIRST-TIME SETUP</p>
+            <h2>Configure motors</h2>
+          </div>
+        </div>
+        <p class="section-copy">Run this only for new motors or if their IDs or baud rate need changing. LeRobot prompts for all six motors. Connect one motor directly to the controller at a time; do not daisy-chain motors during setup.</p>
+        <div class="form-grid two-col">
+          <label>Arm
+            <select id="motor-role"><option value="follower">Follower</option><option value="leader">Leader</option></select>
+          </label>
+          <label>USB adapter
+            <select id="motor-port" class="port-select"><option value="">Connect an adapter first</option></select>
+          </label>
+        </div>
+        <div class="gear-guide" aria-live="polite">
+          <div class="gear-guide-current">
+            <div>
+              <span class="guide-label" id="motor-guide-title">Motor setup guide</span>
+              <p id="motor-guide-instruction">Select an arm and start motor setup. This guide follows LeRobot's prompts.</p>
+            </div>
+            <div class="guide-ratio">
+              <span>GEAR RATIO</span>
+              <strong id="motor-guide-ratio">—</strong>
+              <small id="motor-guide-id">Target ID —</small>
+            </div>
+          </div>
+          <div class="gear-table-wrap">
+            <table class="gear-table">
+              <thead>
+                <tr><th>LeRobot prompt</th><th>Arm position</th><th>Ratio</th><th>ID</th></tr>
+              </thead>
+              <tbody id="motor-sequence"></tbody>
+            </table>
+          </div>
+          <p class="guide-note">Setup order is from the gripper back to the base. Follow the highlighted prompt and connect only that motor.</p>
+        </div>
+        <label class="check-row"><input id="motor-confirm" type="checkbox"> I confirm the power supply is stable and only the requested motor is connected.</label>
+        <button id="setup-motors" class="button button-primary run-action">Start motor setup</button>
+      </section>
+
+      <section class="section-card">
+        <div class="section-heading">
+          <div class="step-number">03</div>
+          <div>
+            <p class="eyebrow">CALIBRATION</p>
+            <h2>Calibrate both arms</h2>
+          </div>
+        </div>
+        <p class="section-copy">Assemble each arm and connect its motors before calibration. Calibrate the leader and follower separately. Use the same arm ID in later steps.</p>
+        <div class="form-grid">
+          <label>Arm
+            <select id="cal-role"><option value="follower">Follower</option><option value="leader">Leader</option></select>
+          </label>
+          <label>USB adapter
+            <select id="cal-port" class="port-select"><option value="">Connect an adapter first</option></select>
+          </label>
+          <label>Arm ID
+            <input id="cal-id" value="follower" maxlength="63" autocomplete="off">
+          </label>
+        </div>
+        <label class="check-row"><input id="cal-confirm" type="checkbox"> I confirm the arm is secured and its full range of motion is clear.</label>
+        <button id="calibrate" class="button button-primary run-action">Start calibration</button>
+      </section>
+
+      <section class="section-card action-card">
+        <div class="section-heading">
+          <div class="step-number">04</div>
+          <div>
+            <p class="eyebrow">FIRST MOVEMENT</p>
+            <h2>Test teleoperation</h2>
+          </div>
+        </div>
+        <p class="section-copy">The leader controls the follower. Move the leader slowly and check the follower's response. If it moves unexpectedly, stop the process or disconnect servo power.</p>
+        <div class="form-grid">
+          <label>Follower port
+            <select id="test-follower-port" class="port-select"><option value="">Connect an adapter first</option></select>
+          </label>
+          <label>Follower ID
+            <input id="test-follower-id" value="follower" maxlength="63" autocomplete="off">
+          </label>
+          <label>Leader port
+            <select id="test-leader-port" class="port-select"><option value="">Connect an adapter first</option></select>
+          </label>
+          <label>Leader ID
+            <input id="test-leader-id" value="leader" maxlength="63" autocomplete="off">
+          </label>
+        </div>
+        <label class="check-row"><input id="test-confirm" type="checkbox"> I confirm the movement area is clear and I can disconnect follower power immediately.</label>
+        <button id="teleoperate" class="button button-primary run-action">Start movement test</button>
+      </section>
+
+      <section class="section-card">
+        <div class="section-heading">
+          <div class="step-number">05</div>
+          <div>
+            <p class="eyebrow">DATA COLLECTION</p>
+            <h2>Record demonstrations</h2>
+          </div>
+        </div>
+        <p class="section-copy">Recordings are saved on machine .26 and are not uploaded to Hugging Face. A camera is optional. Stopping the process ends recording and disconnects the arms.</p>
+        <div class="form-grid">
+          <label>Follower port
+            <select id="record-follower-port" class="port-select"><option value="">Connect an adapter first</option></select>
+          </label>
+          <label>Follower ID
+            <input id="record-follower-id" value="follower" maxlength="63" autocomplete="off">
+          </label>
+          <label>Leader port
+            <select id="record-leader-port" class="port-select"><option value="">Connect an adapter first</option></select>
+          </label>
+          <label>Leader ID
+            <input id="record-leader-id" value="leader" maxlength="63" autocomplete="off">
+          </label>
+          <label>Camera
+            <select id="record-camera"><option value="">No camera</option></select>
+          </label>
+          <label>Episodes (1–50)
+            <input id="record-episodes" type="number" value="2" min="1" max="50">
+          </label>
+          <label class="wide">Task description
+            <input id="record-task" value="Move the arm" maxlength="160">
+          </label>
+        </div>
+        <label class="check-row"><input id="record-confirm" type="checkbox"> I understand that recording moves the follower and saves data locally.</label>
+        <button id="record" class="button button-primary run-action">Start recording</button>
+      </section>
+
+      <section class="log-card">
+        <div class="log-heading">
+          <div>
+            <p class="eyebrow">CURRENT OPERATION</p>
+            <h2 id="job-name">No process running</h2>
+          </div>
+          <button id="stop" class="button button-danger" disabled>Stop / disconnect</button>
+        </div>
+        <pre id="log" aria-live="polite">LeRobot output will appear here.</pre>
+        <form id="input-form" class="input-row">
+          <input id="process-input" maxlength="256" placeholder="Type a response, or leave blank to press Enter" autocomplete="off">
+          <button class="button button-secondary" type="submit" disabled id="send-input">Send</button>
+        </form>
+        <p class="log-hint">For motor setup and calibration, respond to prompts in the log. Stop sends an interrupt so LeRobot can disconnect the motors.</p>
+      </section>
+
+      <footer>
+        <span>Local operation · No automatic uploads</span>
+        <span>LeRobot <b id="footer-version">—</b> · <a href="https://huggingface.co/docs/lerobot/en/so101" target="_blank" rel="noreferrer">SO-101 guide</a></span>
+      </footer>
+    </main>
+  </body>
+</html>
