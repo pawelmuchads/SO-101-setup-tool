@@ -66,11 +66,24 @@ docker compose ps
 
 The panel is published only on `127.0.0.1`, using `SO101_WEB_PORT` from
 `.env`. Keep this loopback binding; the panel can initiate robot movement.
-To reach it from the operator's computer, open a tunnel using the configured
-port:
+Set `SO101_SSH_TARGET` in the operator's local `.env` to the SSH target
+(`username@robot-host`). This value is used only to open the tunnel; Docker
+Compose does not use it.
+
+In PowerShell:
+
+```powershell
+$settings = ConvertFrom-StringData ((Get-Content .env | Where-Object { $_ -match '^[^#].*=' }) -join "`n")
+ssh -N -L "$($settings.SO101_WEB_PORT):127.0.0.1:$($settings.SO101_WEB_PORT)" $settings.SO101_SSH_TARGET
+```
+
+In Bash:
 
 ```bash
-ssh -N -L 8124:127.0.0.1:8124 <username>@<robot-host>
+set -a
+. ./.env
+set +a
+ssh -N -L "${SO101_WEB_PORT}:127.0.0.1:${SO101_WEB_PORT}" "$SO101_SSH_TARGET"
 ```
 
 Keep the SSH session open and browse to <http://127.0.0.1:8124>. If you
